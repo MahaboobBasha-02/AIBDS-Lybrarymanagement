@@ -1,0 +1,602 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat, .panel {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.stat h2 {
+    color: #2563eb;
+    margin-top: 10px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 20px;
+}
+
+.panel h2 {
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #2563eb;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.add-btn {
+    width: 100%;
+}
+
+.cancel-btn {
+    background: #64748b;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.delete-btn {
+    background: #dc2626;
+}
+
+.edit-btn {
+    background: #059669;
+}
+
+.search {
+    margin-bottom: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #eff6ff;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+.message {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #dc2626;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+@media(max-width: 800px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 12px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>📚 Library Management System</h1>
+    <p>Manage your library books using CRUD operations</p>
+</header>
+
+<div class="stats">
+    <div class="stat">
+        <p>Total Books</p>
+        <h2 id="totalBooks">0</h2>
+    </div>
+
+    <div class="stat">
+        <p>Total Copies</p>
+        <h2 id="totalCopies">0</h2>
+    </div>
+
+    <div class="stat">
+        <p>Out of Stock</p>
+        <h2 id="outOfStock">0</h2>
+    </div>
+</div>
+
+<div class="main">
+
+<!-- CREATE AND UPDATE FORM -->
+
+<div class="panel">
+    <h2 id="formTitle">Add New Book</h2>
+
+    <form id="bookForm">
+
+        <div class="form-group">
+            <label>Book Title *</label>
+            <input type="text" id="title"
+                placeholder="Enter book title" required>
+        </div>
+
+        <div class="form-group">
+            <label>Author *</label>
+            <input type="text" id="author"
+                placeholder="Enter author name" required>
+        </div>
+
+        <div class="form-group">
+            <label>ISBN *</label>
+            <input type="text" id="isbn"
+                placeholder="Enter unique ISBN" required>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <select id="category">
+                <option>Fiction</option>
+                <option>Technology</option>
+                <option>Science</option>
+                <option>History</option>
+                <option>Education</option>
+                <option>Self Help</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Quantity *</label>
+            <input type="number" id="quantity"
+                min="0" step="1" value="1" required>
+        </div>
+
+        <p class="message" id="message"></p>
+
+        <button type="submit" class="add-btn"
+            id="submitBtn">Add Book</button>
+
+        <button type="button" class="cancel-btn"
+            id="cancelBtn" hidden onclick="resetForm()">
+            Cancel Edit
+        </button>
+
+    </form>
+</div>
+
+<!-- READ, SEARCH AND DELETE -->
+
+<div class="panel">
+    <h2>Book Inventory</h2>
+
+    <input type="text" id="search"
+        class="search"
+        placeholder="Search by title, author or ISBN...">
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="bookList"></tbody>
+        </table>
+    </div>
+
+    <div class="empty" id="emptyMessage" hidden>
+        No books found.
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+// INITIALIZE DATA
+
+const STORAGE_KEY = "library_books_v1";
+
+let books = [];
+
+try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const parsed = stored ? JSON.parse(stored) : [];
+
+    if (!Array.isArray(parsed)) {
+        throw new Error("Invalid saved data");
+    }
+
+    books = parsed.filter(b =>
+        b && Number.isInteger(b.id) &&
+        typeof b.title === "string" &&
+        typeof b.author === "string" &&
+        typeof b.isbn === "string" &&
+        typeof b.category === "string" &&
+        Number.isInteger(b.quantity) &&
+        b.quantity >= 0
+    );
+} catch (error) {
+    books = [];
+}
+
+let editId = null;
+
+// ELEMENT REFERENCES
+
+const form = document.getElementById("bookForm");
+const bookList = document.getElementById("bookList");
+const search = document.getElementById("search");
+const message = document.getElementById("message");
+
+// SAVE DATA TO LOCAL STORAGE
+
+function saveData() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(books)
+    );
+}
+
+// DISPLAY BOOKS (READ)
+
+function displayBooks() {
+
+    const keyword = search.value.toLowerCase().trim();
+
+    const filteredBooks = books.filter(book => {
+        return (
+            book.title.toLowerCase().includes(keyword) ||
+            book.author.toLowerCase().includes(keyword) ||
+            book.isbn.toLowerCase().includes(keyword) ||
+            book.category.toLowerCase().includes(keyword)
+        );
+    });
+
+    bookList.innerHTML = "";
+
+    document.getElementById("emptyMessage").hidden =
+        filteredBooks.length !== 0;
+
+    filteredBooks.forEach(book => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            book.id,
+            book.title,
+            book.author,
+            book.isbn,
+            book.category,
+            book.quantity
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.className = "edit-btn";
+        editButton.addEventListener("click", () => {
+            editBook(book.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+        deleteButton.addEventListener("click", () => {
+            deleteBook(book.id);
+        });
+
+        actions.append(editButton, deleteButton);
+        actionCell.appendChild(actions);
+        row.appendChild(actionCell);
+
+        bookList.appendChild(row);
+    });
+
+    updateStats();
+}
+
+// DASHBOARD STATISTICS
+
+function updateStats() {
+
+    document.getElementById("totalBooks").textContent =
+        books.length;
+
+    document.getElementById("totalCopies").textContent =
+        books.reduce((sum, book) => sum + book.quantity, 0);
+
+    document.getElementById("outOfStock").textContent =
+        books.filter(book => book.quantity === 0).length;
+}
+
+// CREATE AND UPDATE BOOK
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const title = document.getElementById("title").value.trim();
+    const author = document.getElementById("author").value.trim();
+    const isbn = document.getElementById("isbn").value.trim();
+    const category = document.getElementById("category").value;
+    const quantityValue = document.getElementById("quantity").value;
+
+    const quantity = Number(quantityValue);
+
+    message.textContent = "";
+
+    if (!title || !author || !isbn || quantityValue === "" ||
+        !Number.isSafeInteger(quantity) || quantity < 0) {
+
+        message.textContent = "Please enter valid book details.";
+        return;
+    }
+
+    // CHECK DUPLICATE ISBN
+
+    const duplicate = books.some(book =>
+        book.isbn.toLowerCase() === isbn.toLowerCase() &&
+        book.id !== editId
+    );
+
+    if (duplicate) {
+        message.textContent = "ISBN already exists!";
+        return;
+    }
+
+    if (editId !== null) {
+
+        // UPDATE EXISTING BOOK
+
+        books = books.map(book => {
+
+            if (book.id === editId) {
+                return {
+                    ...book,
+                    title,
+                    author,
+                    isbn,
+                    category,
+                    quantity
+                };
+            }
+
+            return book;
+        });
+
+        alert("Book updated successfully!");
+
+    } else {
+
+        // CREATE NEW BOOK
+
+        const newId = books.reduce(
+            (max, book) => Math.max(max, book.id), 0
+        ) + 1;
+
+        const newBook = {
+            id: newId,
+            title,
+            author,
+            isbn,
+            category,
+            quantity
+        };
+
+        books.push(newBook);
+
+        alert("Book added successfully!");
+    }
+
+    saveData();
+    resetForm();
+    displayBooks();
+
+});
+
+// EDIT BOOK
+
+function editBook(id) {
+
+    const book = books.find(book => book.id === id);
+
+    if (!book) return;
+
+    editId = id;
+
+    document.getElementById("title").value = book.title;
+    document.getElementById("author").value = book.author;
+    document.getElementById("isbn").value = book.isbn;
+    document.getElementById("category").value = book.category;
+    document.getElementById("quantity").value = book.quantity;
+
+    document.getElementById("formTitle").textContent =
+        "Update Book";
+
+    document.getElementById("submitBtn").textContent =
+        "Update Book";
+
+    document.getElementById("cancelBtn").hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// DELETE BOOK
+
+function deleteBook(id) {
+
+    const book = books.find(book => book.id === id);
+
+    if (!book) return;
+
+    const confirmed = confirm(
+        `Are you sure you want to delete "${book.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    books = books.filter(book => book.id !== id);
+
+    saveData();
+    displayBooks();
+
+    if (editId === id) {
+        resetForm();
+    }
+
+    alert("Book deleted successfully!");
+}
+
+// RESET FORM
+
+function resetForm() {
+
+    form.reset();
+
+    editId = null;
+
+    document.getElementById("formTitle").textContent =
+        "Add New Book";
+
+    document.getElementById("submitBtn").textContent =
+        "Add Book";
+
+    document.getElementById("cancelBtn").hidden = true;
+
+    message.textContent = "";
+
+}
+
+// SEARCH BOOKS
+
+search.addEventListener("input", displayBooks);
+
+// INITIAL PAGE LOAD
+
+displayBooks();
+
+</script>
+
+</body>
+</html>
